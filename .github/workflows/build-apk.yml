@@ -1,0 +1,39 @@
+name: Build RISHI RANI APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip APK Project
+        run: |
+          rm -rf build_proj && mkdir -p build_proj
+          unzip -o RISHI_RANI_Android_APK_Project_3000Q.zip -d build_proj
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.4'
+
+      - name: Build Debug APK
+        working-directory: build_proj
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RISHI_RANI_BPSC_TRE4_APK
+          path: build_proj/app/build/outputs/apk/debug/app-debug.apk
